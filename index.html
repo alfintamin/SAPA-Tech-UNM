@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAPA-Tech UNM — Perlindungan & Pelaporan Aman</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Leaflet CSS untuk Peta GIS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <span class="badge">UNM • Kelompok 5</span>
+      <h1>SAPA-Tech UNM</h1>
+      <p>Kampus Aman, Nyaman, dan Bebas Kekerasan Seksual</p>
+    </div>
+    <nav class="nav-links">
+      <a href="#verifikasi">1. Kode Akses</a>
+      <a href="#lapor">2. Lapor Aman</a>
+      <a href="#pantau">3. Pantau Status</a>
+      <a href="#gis">4. Peta GIS</a>
+      <a href="#jejaring">5. Jejaring</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Ringkasan Data & Tujuan -->
+    <section class="card hero">
+      <h2>Platform Perlindungan & Pelaporan Terintegrasi</h2>
+      <p>
+        Dirancang untuk memfasilitasi pelaporan anonim, pemetaan titik rawan (GIS),
+        klasifikasi tingkat kasus (Level 1–4), dan pendampingan terpadu bagi sivitas akademika UNM.
+      </p>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <strong>2.681</strong>
+          <span>Laporan PT (Kemendikbudristek/PPPA)</span>
+        </div>
+        <div class="stat-box">
+          <strong>82</strong>
+          <span>Aduan Langsung Komnas Perempuan</span>
+        </div>
+        <div class="stat-box">
+          <strong>Level 1–4</strong>
+          <span>Klasifikasi & Alur Penanganan</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Verifikasi Mahasiswa & Kode Akses Aman -->
+    <section id="verifikasi" class="card">
+      <h2>1. Verifikasi Mahasiswa & Kode Akses Aman</h2>
+      <p class="note">
+        <strong>Privasi:</strong> NIM hanya diverifikasi formatnya di sesi ini dan <em>tidak disimpan</em> pada profil laporan demi menjaga kerahasiaan pelapor.
+      </p>
+      <form id="form-verifikasi" class="form-grid">
+        <div>
+          <label for="nim">Masukkan NIM UNM (contoh: 220209501001)</label>
+          <input type="text" id="nim" placeholder="Masukkan 9–12 digit NIM" required />
+        </div>
+        <div>
+          <label for="kontak-aman">Kontak Alternatif / WhatsApp Aman (Opsional)</label>
+          <input type="text" id="kontak-aman" placeholder="Contoh: +62812xxxx (terenkripsi)" />
+        </div>
+        <div class="full-width">
+          <button type="submit" class="btn primary">Verifikasi & Buat Kode Akses Unik</button>
+        </div>
+      </form>
+      <div id="hasil-kode" class="result-box hidden"></div>
+    </section>
+
+    <!-- 2. Form Pelaporan & Klasifikasi Level 1-4 -->
+    <section id="lapor" class="card">
+      <h2>2. Form Pelaporan & Klasifikasi Kasus (Level 1–4)</h2>
+      <form id="form-lapor" class="form-grid">
+        <div>
+          <label for="kode-akses-lapor">Kode Akses Unik</label>
+          <input type="text" id="kode-akses-lapor" placeholder="Contoh: SAPA-8K29-XP71" required />
+        </div>
+        <div>
+          <label for="lokasi-kampus">Lokasi Kejadian di Area Kampus</label>
+          <select id="lokasi-kampus" required>
+            <option value="">-- Pilih Area --</option>
+            <option value="Fakultas Teknik">Area Fakultas Teknik</option>
+            <option value="Fakultas Ilmu Sosial dan Hukum">Area FIS-H</option>
+            <option value="Perpustakaan & Area Terbuka">Perpustakaan & Area Terbuka</option>
+            <option value="Parkiran & Lorong Minim Cahaya">Parkiran & Lorong Minim Cahaya</option>
+            <option value="Daring / Media Sosial / Chat">Daring / Media Sosial / Chat</option>
+          </select>
+        </div>
+        <div>
+          <label for="level-kasus">Tingkat Kasus (Rekomendasi Otomatis / Pilih Manual)</label>
+          <select id="level-kasus">
+            <option value="1">Level 1 — Verbal & Ringan (Catcalling, komentar vulgar)</option>
+            <option value="2">Level 2 — Siber & Kontak Fisik (Pesan seksual, rabaan tanpa izin)</option>
+            <option value="3">Level 3 — Relasi Kuasa & Ancaman Akademik (Pemaksaan, ancaman nilai)</option>
+            <option value="4">Level 4 — Kondisi Darurat (Ancaman jiwa, kekerasan berat)</option>
+          </select>
+        </div>
+        <div>
+          <label for="bukti-file">Bukti Pendukung (Screenshot / Audio / Dokumen)</label>
+          <input type="file" id="bukti-file" />
+        </div>
+        <div class="full-width">
+          <label for="kronologi">Kronologi Kejadian</label>
+          <textarea id="kronologi" rows="4" placeholder="Ceritakan waktu, tempat, dan kronologi secara singkat..." required></textarea>
+        </div>
+        <div class="full-width">
+          <button type="submit" class="btn primary">Kirim Laporan Terenkripsi</button>
+        </div>
+      </form>
+      <div id="rekomendasi-triage" class="result-box hidden"></div>
+    </section>
+
+    <!-- 3. Pantau Status Aduan -->
+    <section id="pantau" class="card">
+      <h2>3. Pantau Status Aduan</h2>
+      <div class="inline-search">
+        <input type="text" id="cari-kode" placeholder="Masukkan Kode Akses (misal: SAPA-8K29-XP71)" />
+        <button type="button" id="btn-cari" class="btn secondary">Cek Status</button>
+      </div>
+      <div id="status-laporan" class="result-box">
+        Belum ada pencarian kode akses.
+      </div>
+    </section>
+
+    <!-- 4. Deteksi Dini Berbasis GIS -->
+    <section id="gis" class="card">
+      <h2>4. Deteksi Dini Berbasis GIS (Pemetaan Titik Rawan)</h2>
+      <p>Visualisasi titik rawan dan hotspot di sekitar area UNM Makassar untuk mendukung pencegahan dini.</p>
+      <div id="map" class="map-box"></div>
+    </section>
+
+    <!-- 5. Jejaring Layanan Terpadu -->
+    <section id="jejaring" class="card">
+      <h2>5. Jejaring Layanan Terpadu</h2>
+      <div class="partner-grid">
+        <div class="partner-card">
+          <h3>HMJ & BEM Fakultas</h3>
+          <p>Edukasi pencegahan dan pengawasan lingkungan prodi/fakultas (Level 1).</p>
+        </div>
+        <div class="partner-card">
+          <h3>Satgas PPKS & PLP UNM</h3>
+          <p>Penanganan resmi, pendampingan sebaya (Peer Support), dan layanan psikologis/konseling (Level 2–3).</p>
+        </div>
+        <div class="partner-card">
+          <h3>LBH Makassar & LBH APIK</h3>
+          <p>Advokasi dan pendampingan hukum resmi bagi penyintas (Level 3–4).</p>
+        </div>
+        <div class="partner-card">
+          <h3>Layanan Kesehatan & Safe House</h3>
+          <p>Prioritas medis, visum, dan perlindungan rumah aman untuk kondisi darurat (Level 4).</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>SAPA-Tech UNM • Prototipe Sistem Perlindungan Kampus • Kampus Aman, Bersama Kita Bisa</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
